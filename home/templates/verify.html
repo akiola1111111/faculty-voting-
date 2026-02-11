@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ID Card Verification</title>
+    <script src="https://cdn.tailwindcss.com"></script> 
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center"> 
+
+    <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-sm"> 
+        <h2 class="text-2xl font-bold mb-4 text-center">ID Card Verification</h2>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-4">
+                <label for="id_card_image" class="block text-gray-700 font-bold mb-2">UPLOAD STUDENT CARD</label>
+                <input type="file" name="id_card_image" id="id_card_image" accept="image/*" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+
+            <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded w-full focus:outline-none focus:shadow-outline">
+                Upload and Verify
+            </button>
+
+            {% if messages %}
+                <div class="mt-4">
+                    {% for message in messages %}
+                        <div class="bg-{{ message.tags }}-100 border border-{{ message.tags }}-400 text-{{ message.tags }}-700 px-4 py-3 rounded relative" role="alert">
+                            <strong class="font-bold">{{ message.tags|capfirst }}!</strong>
+                            <span class="block sm:inline">{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+        </form>
+    </div>
+
+</body>
+</html>

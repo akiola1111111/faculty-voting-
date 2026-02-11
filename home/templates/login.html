@@ -1,0 +1,50 @@
+<!-- voting/templates/voting/login.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Voting Login</title>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+    <div class="w-full max-w-md p-8 bg-white rounded-xl shadow-lg">
+        <h1 class="mb-6 text-3xl font-bold text-center text-blue-600">Physical Science Voting System</h1>
+        <p class="text-center text-gray-600 mb-6">Enter credentials sent to your phone</p>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mb-4 p-4 rounded-xl {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Username</label>
+                <input type="text" name="username" required 
+                       class="w-full p-3 border border-gray-300 rounded-lg"
+                       placeholder="Example: VOTER38472">
+            </div>
+            
+            <div class="mb-6">
+                <label class="block mb-2 font-semibold">Password</label>
+                <input type="password" name="password" required 
+                       class="w-full p-3 border border-gray-300 rounded-lg"
+                       placeholder="8-character password">
+            </div>
+            
+            <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg">
+                Login to Vote
+            </button>
+            
+            <p class="mt-4 text-center text-gray-500 text-sm">
+                Use the username and password sent via SMS
+            </p>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!-- templates/results.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>{{ voting_system.name }} - Results</h2>
+            <p class="lead">{{ voting_system.description }}</p>
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <span class="badge bg-{% if voting_system.is_open %}success{% else %}secondary{% endif %}">
+                        {% if voting_system.is_open %}Active{% else %}Closed{% endif %}
+                    </span>
+                    <span class="badge bg-info ms-2">Total Votes: {{ total_votes }}</span>
+                </div>
+                
+                {% if user_has_voted %}
+                <div class="alert alert-success alert-dismissible fade show py-2 mb-0">
+                    <i class="fas fa-check-circle"></i> You have voted in this election
+                    <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Vote Distribution</h4>
+                </div>
+                <div class="card-body">
+                    {% for candidate in candidates %}
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>
+                                <strong>{{ candidate.name }}</strong> - {{ candidate.position }}
+                            </span>
+                            <span>
+                                {{ candidate.vote_count }} votes ({{ candidate.percentage|default:0 }}%)
+                            </span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar 
+                                {% if forloop.first and candidate.vote_count > 0 %}bg-success
+                                {% elif forloop.last %}bg-light text-dark
+                                {% else %}bg-info{% endif %}" 
+                                role="progressbar" 
+                                style="width: {{ candidate.percentage|default:0 }}%;"
+                                aria-valuenow="{{ candidate.percentage|default:0 }}" 
+                                aria-valuemin="0" 
+                                aria-valuemax="100">
+                                {% if candidate.percentage > 5 %}{{ candidate.percentage|default:0 }}%{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No votes have been cast yet.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Election Info</h4>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Status:</span>
+                            <span class="badge bg-{% if voting_system.is_open %}success{% else %}secondary{% endif %}">
+                                {% if voting_system.is_open %}Active{% else %}Closed{% endif %}
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Start Date:</span>
+                            <span>{{ voting_system.start_date|date:"M d, Y H:i" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>End Date:</span>
+                            <span>{{ voting_system.end_date|date:"M d, Y H:i" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Total Candidates:</span>
+                            <span>{{ candidates|length }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Total Votes:</span>
+                            <span class="fw-bold">{{ total_votes }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Your Status:</span>
+                            <span class="badge bg-{% if user_has_voted %}success{% else %}warning{% endif %}">
+                                {% if user_has_voted %}Voted{% else %}Not Voted{% endif %}
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card mt-4">
+                <div class="card-body text-center">
+                    {% if voting_system.is_open and not user_has_voted %}
+                    <a href="{% url 'candidate' voting_system.id %}" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-vote-yea"></i> Cast Your Vote
+                    </a>
+                    {% elif not user_has_voted %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> This election is closed. You can no longer vote.
+                    </div>
+                    {% endif %}
+                    
+                    <a href="{% url 'voting' %}" class="btn btn-secondary w-100 mt-3">
+                        <i class="fas fa-arrow-left"></i> Back to Elections
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for auto-dismiss alerts -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-dismiss alerts after 5 seconds
+    setTimeout(function() {
+        var alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            if (!alert.classList.contains('alert-dismissible')) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }
+        });
+    }, 5000);
+    
+    // If there's a success message, highlight it
+    const successAlert = document.querySelector('.alert-success');
+    if (successAlert) {
+        successAlert.classList.add('alert-dismissible', 'fade', 'show');
+    }
+});
+</script>
+{% endblock %}
